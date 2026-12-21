@@ -36,6 +36,9 @@ Free model routes (no paid keys):
   Models free tier.
 - `NIGHT_MODEL=ollama:qwen2.5:3b` — a local [Ollama](https://ollama.com)
   model, no key and no bill.
+- `NIGHT_MODEL=compat:<model>` with `NIGHT_BASE_URL` (and optional
+  `NIGHT_API_KEY`) — any OpenAI-compatible endpoint, e.g. a local llama.cpp
+  server or a free-tier Groq/OpenRouter key.
 
 ## Run
 

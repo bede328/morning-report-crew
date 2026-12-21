@@ -4,6 +4,9 @@ import { chatCompletionsModel, createOllamaChatProvider } from "@future-agi/omeg
  * Build the crew's model provider from NIGHT_MODEL. Free routes only:
  *  - github:<model>  GitHub Models free tier (GITHUB_TOKEN env, never committed)
  *  - ollama:<model>  local Ollama, no key and no bill (OLLAMA_HOST env)
+ *  - compat:<model>  any OpenAI-compatible endpoint (NIGHT_BASE_URL env,
+ *                    optional NIGHT_API_KEY) — e.g. a local llama.cpp server
+ *                    or a free-tier Groq/OpenRouter key
  */
 export function crewModel(env = process.env) {
   const spec = env.NIGHT_MODEL ?? "ollama:qwen2.5:3b";
@@ -26,5 +29,14 @@ export function crewModel(env = process.env) {
       numCtx: 4096
     });
   }
-  throw new Error(`Unknown NIGHT_MODEL route "${route}" (use github:<model> or ollama:<model>)`);
+  if (route === "compat") {
+    if (!env.NIGHT_BASE_URL) throw new Error("NIGHT_MODEL=compat:... needs NIGHT_BASE_URL in the environment");
+    return chatCompletionsModel({
+      id: "night-model",
+      baseUrl: env.NIGHT_BASE_URL,
+      model,
+      ...(env.NIGHT_API_KEY ? { apiKey: env.NIGHT_API_KEY } : {})
+    });
+  }
+  throw new Error(`Unknown NIGHT_MODEL route "${route}" (use github:<model>, ollama:<model> or compat:<model>)`);
 }
