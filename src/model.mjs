@@ -26,7 +26,8 @@ export function crewModel(env = process.env) {
       id: "night-model",
       baseUrl: env.OLLAMA_HOST ?? "http://localhost:11434",
       model,
-      numCtx: 4096
+      numCtx: 4096,
+      options: { temperature: 0, seed: 7 }
     });
   }
   if (route === "compat") {

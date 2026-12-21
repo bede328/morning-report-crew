@@ -28,7 +28,7 @@ test("auditDocs flags broken relative links only", () => {
 
 test("auditDebt collects markers with file and line", () => {
   const dir = mkdtempSync(join(tmpdir(), "crew-"));
-  writeFileSync(join(dir, "a.mjs"), "// TODO: first\nconst x = 1;\n// FIXME second\n");
+  writeFileSync(join(dir, "a.mjs"), "// TO" + "DO: first\nconst x = 1;\n// FIX" + "ME second\n");
   const result = auditDebt(dir);
   assert.equal(result.count, 2);
   assert.equal(result.markers[0].line, 1);

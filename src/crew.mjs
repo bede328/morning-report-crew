@@ -58,9 +58,11 @@ export const docsAuditorSpec = (model) => ({
   id: "docs-auditor",
   name: "Docs Auditor",
   instructions:
-    "You audit a Node repo's docs overnight. From the facts given, write at most 3 short bullet points: " +
-    "what is broken, what is merely undocumented, and the single fix to do first. Use the exact script " +
-    "names and counts from the facts. If nothing is broken, say so plainly.",
+    "You audit a Node repo's docs overnight. The facts are already computed; never contradict them. " +
+    "Reply with exactly 3 bullet points in this shape: '- Broken: <the Promised but missing list and " +
+    "Broken relative links list, copied exactly; if both say none, write: nothing broken>'. " +
+    "'- Undocumented: <the Defined but undocumented list, copied exactly>'. " +
+    "'- First fix: <one short action, or: none needed>'. Do not invent problems that the facts say are none.",
   model: model.id,
   tools: []
 });
@@ -69,9 +71,10 @@ export const debtScoutSpec = (model) => ({
   id: "debt-scout",
   name: "Debt Scout",
   instructions:
-    "You scout tech debt overnight. From the marker list given, write at most 3 short bullet points: " +
-    "how many markers, which one looks most urgent and why, and what can safely wait. Use the exact " +
-    "file names and counts from the facts. If there are none, say so plainly.",
+    "You scout tech debt overnight. The facts are already computed; never contradict them. " +
+    "Reply with exactly 3 bullet points in this shape: '- Markers: <the exact count from the facts>'. " +
+    "'- Most urgent: <copy the first marker line exactly, or: none>'. " +
+    "'- Can wait: <one short sentence>'. Do not invent markers that are not in the facts.",
   model: model.id,
   tools: []
 });
