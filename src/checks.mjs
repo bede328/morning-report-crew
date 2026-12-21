@@ -52,7 +52,7 @@ export function debtMarkers(rootDir) {
   for (const file of walk(rootDir, rootDir, [])) {
     const lines = readFileSync(join(rootDir, file), "utf8").split("\n");
     lines.forEach((line, index) => {
-      const match = /\b(TODO|FIXME|HACK)\b[:\s]*(.*)/.exec(line);
+      const match = /(?:\/\/|#|\/\*|\*|<!--)\s*(TODO|FIXME|HACK)\b[:\s]*(.*)/.exec(line);
       if (match) markers.push({ file, line: index + 1, kind: match[1], text: match[2].trim().slice(0, 120) });
     });
   }

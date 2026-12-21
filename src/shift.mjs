@@ -51,7 +51,7 @@ export async function startShift(args, model = crewModel()) {
     log(`cycle ${cycle} starting`);
     const { resumed, result } = await runCycle({ model, runsDir, runId: args.run, cycle, targetDir: resolve(args.target) });
     log(`cycle ${cycle} ${resumed ? "resumed from checkpoint and " : ""}finished: status=${result.status} report=${result.output}`);
-    if (result.status !== "completed") throw new Error(`cycle ${cycle} ended with status ${result.status}`);
+    if (result.status !== "succeeded" && result.status !== "completed") throw new Error(`cycle ${cycle} ended with status ${result.status}`);
     state.completedCycles.push(cycle);
     writeFileSync(stateFile, JSON.stringify(state, null, 2));
     if (cycle < args.cycles) {

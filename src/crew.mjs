@@ -138,9 +138,11 @@ export async function runCycle({ model, runsDir, runId, cycle, targetDir }) {
   const input = { runId, cycle, targetDir };
   if (existsSync(checkpointFile)) {
     const { checkpoint } = JSON.parse(readFileSync(checkpointFile, "utf8"));
-    if (checkpoint.phase !== "completed") {
-      return { resumed: true, result: await runner.resume(crewWorkflow(model), { input }, { checkpoint }) };
+    if (checkpoint.phase === "finished" || checkpoint.phase === "completed") {
+      // Killed after the cycle finished but before state was saved: do not repeat it.
+      return { resumed: true, result: { status: "succeeded", output: join(runsDir, `${runId}-morning-report.md`) } };
     }
+    return { resumed: true, result: await runner.resume(crewWorkflow(model), { input }, { checkpoint }) };
   }
   return { resumed: false, result: await runner.run(crewWorkflow(model), { input }) };
 }
