@@ -1,0 +1,30 @@
+import { chatCompletionsModel, createOllamaChatProvider } from "@future-agi/omega-core";
+
+/**
+ * Build the crew's model provider from NIGHT_MODEL. Free routes only:
+ *  - github:<model>  GitHub Models free tier (GITHUB_TOKEN env, never committed)
+ *  - ollama:<model>  local Ollama, no key and no bill (OLLAMA_HOST env)
+ */
+export function crewModel(env = process.env) {
+  const spec = env.NIGHT_MODEL ?? "ollama:qwen2.5:3b";
+  const [route, ...rest] = spec.split(":");
+  const model = rest.join(":");
+  if (route === "github") {
+    if (!env.GITHUB_TOKEN) throw new Error("NIGHT_MODEL=github:... needs GITHUB_TOKEN in the environment");
+    return chatCompletionsModel({
+      id: "night-model",
+      baseUrl: "https://models.github.ai/inference",
+      model,
+      apiKey: env.GITHUB_TOKEN
+    });
+  }
+  if (route === "ollama") {
+    return createOllamaChatProvider({
+      id: "night-model",
+      baseUrl: env.OLLAMA_HOST ?? "http://localhost:11434",
+      model,
+      numCtx: 4096
+    });
+  }
+  throw new Error(`Unknown NIGHT_MODEL route "${route}" (use github:<model> or ollama:<model>)`);
+}

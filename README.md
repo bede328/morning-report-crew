@@ -1,0 +1,73 @@
+# Morning Report Crew
+
+Two AI agents take the night shift on a Node repo so you wake up to a checked
+morning report instead of a pile of maybes. Built for the WeMakeDevs
+[Night Shift](https://www.wemakedevs.org/hackathons/nightshift) hackathon
+(Sonar × Future AGI): developed with Tirion, run on Omega, quality-gated by
+SonarQube Cloud.
+
+Status: work in progress during hackathon week (17–23 Dec 2026).
+
+## The crew
+
+- **Docs Auditor** — compares the npm scripts your README promises against the
+  scripts `package.json` actually defines, and flags broken relative links.
+- **Debt Scout** — collects every TODO/FIXME/HACK marker and calls out the one
+  that looks most urgent.
+
+Deterministic Omega tools gather the facts; the agents judge them. Both agents
+run on one Omega workflow that checkpoints after every step to
+`runs/<run>/cycle-<n>/checkpoint.json`. Kill the process mid-cycle (the
+pull-the-plug test), start it again with the same command, and it resumes at
+the next step — finished cycles and finished nodes are never repeated.
+
+## Setup
+
+Requires Node.js 22.18 or later.
+
+```bash
+npm install
+cp .env.example .env   # then fill in ONE free model route
+```
+
+Free model routes (no paid keys):
+
+- `NIGHT_MODEL=github:openai/gpt-4o-mini` with `GITHUB_TOKEN` set — GitHub
+  Models free tier.
+- `NIGHT_MODEL=ollama:qwen2.5:3b` — a local [Ollama](https://ollama.com)
+  model, no key and no bill.
+
+## Run
+
+One quick cycle against this repo:
+
+```bash
+npm run demo
+```
+
+A full unattended night shift (13 cycles, one every 30 minutes, so the log
+spans more than 6 hours):
+
+```bash
+npm start -- --run night-1 --target . --cycles 13 --interval-minutes 30
+```
+
+Point `--target` at any Node repo you are allowed to audit. Every event is
+appended with a timestamp to `runs/<run>.log`, and each cycle appends its
+facts and agent verdicts to `runs/<run>-morning-report.md`.
+
+## Pull-the-plug test
+
+Start a shift, kill it mid-cycle (`Ctrl-C` or `kill -9`), then run the exact
+same command again. The log shows the shift resuming, completed cycles being
+skipped, and the interrupted cycle finishing from its checkpoint.
+
+## Tests
+
+```bash
+npm test
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
