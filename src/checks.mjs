@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
@@ -77,12 +78,24 @@ export function auditDocs(rootDir) {
   return { ...scripts, brokenLinks, summary };
 }
 
-/** Full debt audit: TODO/FIXME/HACK markers across the repo. */
+/** Latest commit and dirty-file count, or a plain note when rootDir is not a git repo. */
+export function gitState(rootDir) {
+  try {
+    const last = execFileSync("git", ["-C", rootDir, "log", "-1", "--format=%h %s (%cI)"], { encoding: "utf8" }).trim();
+    const dirty = execFileSync("git", ["-C", rootDir, "status", "--porcelain"], { encoding: "utf8" })
+      .split("\n").filter(Boolean).length;
+    return `Last commit: ${last}\nUncommitted files: ${dirty}`;
+  } catch {
+    return "Not a git repository.";
+  }
+}
+
+/** Full debt audit: TODO/FIXME/HACK markers across the repo, plus git state. */
 export function auditDebt(rootDir) {
   const markers = debtMarkers(rootDir);
   const lines = markers.slice(0, 30).map((m) => `${m.kind} ${m.file}:${m.line} ${m.text}`);
-  const summary = markers.length
+  const head = markers.length
     ? `${markers.length} debt marker(s):\n${lines.join("\n")}`
     : "No TODO/FIXME/HACK markers found.";
-  return { count: markers.length, markers, summary };
+  return { count: markers.length, markers, summary: `${head}\n${gitState(rootDir)}` };
 }
