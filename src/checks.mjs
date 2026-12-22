@@ -10,13 +10,13 @@ export function readmeScriptNames(readme) {
   const names = new Set();
   for (const match of readme.matchAll(/npm\s+run\s+([\w:-]+)/g)) names.add(match[1]);
   for (const match of readme.matchAll(/npm\s+(test|start)\b/g)) names.add(match[1]);
-  return [...names].sort();
+  return [...names].sort((a, b) => a.localeCompare(b));
 }
 
 /** Compare README-promised scripts with the scripts package.json actually defines. */
 export function compareReadmeScripts(readme, pkg) {
   const promised = readmeScriptNames(readme);
-  const defined = Object.keys(pkg.scripts ?? {}).sort();
+  const defined = Object.keys(pkg.scripts ?? {}).sort((a, b) => a.localeCompare(b));
   return {
     promised,
     defined,
@@ -28,13 +28,13 @@ export function compareReadmeScripts(readme, pkg) {
 /** Relative Markdown links whose target file does not exist under rootDir. */
 export function brokenRelativeLinks(readme, rootDir) {
   const broken = [];
-  for (const match of readme.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
+  for (const match of readme.matchAll(/\]\(([^)\s]+)\)/g)) {
     const target = match[1];
     if (/^(https?:|mailto:|#)/.test(target)) continue;
     const path = target.split("#")[0];
     if (path && !existsSync(join(rootDir, path))) broken.push(target);
   }
-  return [...new Set(broken)].sort();
+  return [...new Set(broken)].sort((a, b) => a.localeCompare(b));
 }
 
 function walk(dir, rootDir, out) {
@@ -81,8 +81,8 @@ export function auditDocs(rootDir) {
 /** Latest commit and dirty-file count, or a plain note when rootDir is not a git repo. */
 export function gitState(rootDir) {
   try {
-    const last = execFileSync("git", ["-C", rootDir, "log", "-1", "--format=%h %s (%cI)"], { encoding: "utf8" }).trim();
-    const dirty = execFileSync("git", ["-C", rootDir, "status", "--porcelain"], { encoding: "utf8" })
+    const last = execFileSync("/usr/bin/git", ["-C", rootDir, "log", "-1", "--format=%h %s (%cI)"], { encoding: "utf8" }).trim();
+    const dirty = execFileSync("/usr/bin/git", ["-C", rootDir, "status", "--porcelain"], { encoding: "utf8" })
       .split("\n").filter(Boolean).length;
     return `Last commit: ${last}\nUncommitted files: ${dirty}`;
   } catch {
