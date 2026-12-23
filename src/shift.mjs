@@ -12,16 +12,45 @@ import { crewModel } from "./model.mjs";
  *
  *   node src/shift.mjs start --run night-1 --target . --cycles 13 --interval-minutes 30
  */
-function parseArgs(argv) {
-  const args = { run: `night-${new Date().toISOString().slice(0, 10)}`, target: ".", cycles: 13, intervalMinutes: 30 };
+export function parseArgs(argv) {
+  const defaults = { run: `night-${new Date().toISOString().slice(0, 10)}`, target: ".", cycles: 13, intervalMinutes: 30 };
+  const args = { ...defaults };
+  let help = false;
+
   for (let i = 0; i < argv.length; i += 1) {
     const flag = argv[i];
-    if (flag === "--run") args.run = argv[++i];
-    else if (flag === "--target") args.target = argv[++i];
-    else if (flag === "--cycles") args.cycles = Number(argv[++i]);
-    else if (flag === "--interval-minutes") args.intervalMinutes = Number(argv[++i]);
-    else if (flag !== "start") throw new Error(`Unknown argument: ${flag}`);
+    if (flag === "--help" || flag === "-h") {
+      help = true;
+      continue;
+    } else if (flag === "--run") {
+      if (argv[i + 1] == null || argv[i + 1].startsWith('-')) throw new Error("Missing value for --run");
+      args.run = argv[++i];
+    } else if (flag === "--target") {
+      if (argv[i + 1] == null || argv[i + 1].startsWith('-')) throw new Error("Missing value for --target");
+      args.target = argv[++i];
+    } else if (flag === "--cycles") {
+      if (argv[i + 1] == null) throw new Error("Missing value for --cycles");
+      if (argv[i + 1].startsWith('-')) throw new Error("--cycles must be a positive integer");
+      const val = Number(argv[++i]);
+      if (!Number.isInteger(val) || val <= 0) throw new Error("--cycles must be a positive integer");
+      args.cycles = val;
+    } else if (flag === "--interval-minutes") {
+      if (argv[i + 1] == null) throw new Error("Missing value for --interval-minutes");
+      if (argv[i + 1].startsWith('-')) throw new Error("--interval-minutes must be a number >= 0");
+      const val = Number(argv[++i]);
+      if (Number.isNaN(val) || val < 0) throw new Error("--interval-minutes must be a number >= 0");
+      args.intervalMinutes = val;
+    } else if (flag === "start") {
+      // skip for compatibility
+    } else {
+      throw new Error(`Unknown argument: ${flag}`);
+    }
   }
+
+  if (help) {
+    return { ...defaults, help: true };
+  }
+
   return args;
 }
 
@@ -64,5 +93,10 @@ export async function startShift(args, model = crewModel()) {
 }
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop())) {
-  await startShift(parseArgs(process.argv.slice(2)));
+  const args = parseArgs(process.argv.slice(2));
+  if (args.help) {
+    console.log(`Usage: node src/shift.mjs start [--run NAME] [--target DIR] [--cycles N] [--interval-minutes M]\n\nOptions:\n  --run NAME           Set run id (default: night-YYYY-MM-DD)\n  --target DIR         Set audit root directory (default: .)\n  --cycles N           Number of cycles, positive integer (default: 13)\n  --interval-minutes M Minutes between cycles, >= 0 (default: 30)\n  -h, --help           Show this help\n\nExample:\n  node src/shift.mjs start --run night-1 --target . --cycles 13 --interval-minutes 30`);
+    process.exit(0);
+  }
+  await startShift(args);
 }

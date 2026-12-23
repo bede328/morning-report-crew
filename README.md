@@ -6,7 +6,16 @@ morning report instead of a pile of maybes. Built for the WeMakeDevs
 (Sonar × Future AGI): developed with Tirion, run on Omega, quality-gated by
 SonarQube Cloud.
 
-Status: work in progress during hackathon week (17–23 Dec 2026).
+Status: submitted for Night Shift (deadline 23 Dec 2026). Official run:
+13/13 cycles, 21 Dec 10:47 WIB – 22 Dec 11:47 WIB
+([log](runs/night-20261221.log),
+[morning report](runs/night-20261221-morning-report.md)) — the host process
+died and was restarted several times during the night, and the crew resumed
+without repeating a completed cycle. SonarQube Cloud:
+[quality gate](https://sonarcloud.io/summary/overall?id=bede328_morning-report-crew&branch=main).
+The `--help` flag and argument validation in `src/shift.mjs` (with
+`test/shift.test.mjs`) were built in a Tirion session
+(`sess_9abf772ab05a6519`, gpt-4.1 via GitHub Copilot Free, 23 Dec 2026).
 
 ## The crew
 
